@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>全机型通用极客控充与系统工具箱 v2.0.0</title>
+<style>
+  :root {
+    --bg: #000000;
+    --bg-mesh-1: rgba(10, 132, 255, 0.17);
+    --bg-mesh-2: rgba(48, 209, 88, 0.11);
+    --card: rgba(28, 28, 30, 0.78);
+    --card-solid: #1c1c1e;
+    --card-border: rgba(255, 255, 255, 0.09);
+    --sep: rgba(255, 255, 255, 0.08);
+    --text: #ffffff;
+    --text-2: rgba(235, 235, 245, 0.62);
+    --text-3: rgba(235, 235, 245, 0.36);
+    --seg-bg: rgba(118, 118, 128, 0.24);
+    --seg-active: #636366;
+    --seg-text-active: #ffffff;
+    --blue: #0a84ff;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --purple: #bf5af2;
+    --teal: #64d2ff;
+    --switch-off: rgba(120, 120, 128, 0.36);
+    --island-bg: #0c0c0e;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="light"] {
+    --bg: #f2f2f7;
+    --bg-mesh-1: rgba(0, 122, 255, 0.10);
+    --bg-mesh-2: rgba(52, 199, 89, 0.08);
+    --card: rgba(255, 255, 255, 0.86);
+    --card-solid: #ffffff;
+    --card-border: rgba(0, 0, 0, 0.06);
+    --sep: rgba(60, 60, 67, 0.12);
+    --text: #000000;
+    --text-2: rgba(60, 60, 67, 0.64);
+    --text-3: rgba(60, 60, 67, 0.36);
+    --seg-bg: rgba(118, 118, 128, 0.12);
+    --seg-active: #ffffff;
+    --seg-text-active: #000000;
+    --blue: #007aff;
+    --green: #34c759;
+    --orange: #ff9500;
+    --red: #ff3b30;
+    --purple: #af52de;
+    --teal: #32ade6;
+    --switch-off: rgba(120, 120, 128, 0.22);
+    --island-bg: #1c1c1e;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    margin: 0;
+    padding: env(safe-area-inset-top, 16px) 16px calc(env(safe-area-inset-bottom, 20px) + 28px);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 6%, var(--bg-mesh-1), transparent 42%),
+      radial-gradient(circle at 88% 18%, var(--bg-mesh-2), transparent 40%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "MiSans", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+  .container { max-width: 520px; margin: 0 auto; }
+  .island-toast {
+    position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%;
+    transform: translateX(-50%) translateY(-90px) scale(0.86);
+    background: var(--island-bg); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+    z-index: 999; opacity: 0; pointer-events: none;
+    transition: transform 0.38s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.25s ease;
+    max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .island-toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+  .island-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 4px 16px; }
+  .title-wrap h1 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+  .ver-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(10, 132, 255, 0.2); color: var(--blue); }
+  .brand-svg { width: 22px; height: 22px; fill: var(--blue); flex-shrink: 0; }
+  .subtitle { margin-top: 4px; font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(48, 209, 88, 0.16); color: var(--green); }
+  .status-pill.demo { background: rgba(255, 159, 10, 0.18); color: var(--orange); }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 0.5px solid var(--card-border); background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
+  .icon-btn:active { transform: scale(0.9); }
+
+  .card { background: var(--card); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 0.5px solid var(--card-border); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 16px; }
+  .hero-grid { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 18px; align-items: center; }
+  .ring-wrap { position: relative; width: 112px; height: 112px; display: flex; align-items: center; justify-content: center; }
+  .ring-svg { width: 112px; height: 112px; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--seg-bg); stroke-width: 9; }
+  .ring-fg { fill: none; stroke: var(--green); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 295.3; stroke-dashoffset: 60; transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease; }
+  .ring-center { position: absolute; text-align: center; }
+  .ring-pct { font-size: 24px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.05; }
+  .ring-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+  .telemetry-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini-stat { background: rgba(120, 120, 128, 0.12); border-radius: 14px; padding: 10px 12px; }
+  .mini-label { font-size: 11px; color: var(--text-2); margin-bottom: 3px; }
+  .mini-val { font-size: 13.5px; font-weight: 600; letter-spacing: -0.2px; }
+  .spark-wrap { border-top: 0.5px solid var(--sep); padding: 10px 18px 12px; }
+  .spark-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; color: var(--text-2); }
+  .spark-legend { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spark-lg-item { display: inline-flex; align-items: center; gap: 4px; }
+  .spark-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .poll-pill { border: 0.5px solid var(--card-border); background: rgba(10, 132, 255, 0.14); color: var(--blue); border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .poll-pill.paused { background: rgba(120, 120, 128, 0.22); color: var(--text-2); }
+  .poll-pill:active { transform: scale(0.93); }
+  .spark-svg { width: 100%; height: 52px; display: block; overflow: visible; }
+  .spark-grid { stroke: var(--sep); stroke-width: 0.8; stroke-dasharray: 2 3; }
+  .spark-watt-line { fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .spark-temp-line { fill: none; stroke: var(--orange); stroke-width: 1.3; stroke-dasharray: 3 2; stroke-linecap: round; opacity: 0.82; vector-effect: non-scaling-stroke; }
+  .device-footer { border-top: 0.5px solid var(--sep); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+  .badge-apple { color: var(--blue); font-weight: 600; white-space: nowrap; }
+  .section-title { font-size: 12.5px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.4px; margin: 18px 0 8px 14px; }
+  .row { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; }
+  .row + .row::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; height: 0.5px; background: var(--sep); }
+  .row-col { padding: 14px 16px; position: relative; }
+  .row-col + .row::before, .row + .row-col::before, .row-col + .row-col::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 0.5px; background: var(--sep); }
+  .row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .app-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; flex-shrink: 0; }
+  .ic-green { background: linear-gradient(145deg, #34d366, #24b04e); }
+  .ic-orange { background: linear-gradient(145deg, #ffb340, #ff8800); }
+  .ic-blue { background: linear-gradient(145deg, #3898ff, #0070f3); }
+  .ic-purple { background: linear-gradient(145deg, #cf75ff, #9d3de0); }
+  .ic-pink { background: linear-gradient(145deg, #ff5e7e, #ff2d55); }
+  .ic-teal { background: linear-gradient(145deg, #5ac8fa, #0099dd); }
+  .ic-indigo { background: linear-gradient(145deg, #7d7aff, #5856d6); }
+  .ic-red { background: linear-gradient(145deg, #ff6961, #ff3b30); }
+  .ic-dark { background: linear-gradient(145deg, #3a3a3c, #1c1c1e); border: 0.5px solid rgba(255,255,255,0.2); }
+  .ic-gray { background: linear-gradient(145deg, #8e8e93, #636366); }
+  .row-text { min-width: 0; }
+  .row-title { font-size: 15.5px; font-weight: 500; line-height: 1.25; }
+  .row-desc { font-size: 12px; color: var(--text-2); margin-top: 2px; line-height: 1.3; }
+  .ios-switch { position: relative; width: 51px; height: 31px; flex-shrink: 0; }
+  .ios-switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background-color: var(--switch-off); border-radius: 31px; cursor: pointer; transition: background-color 0.25s ease; }
+  .slider::before { content: ""; position: absolute; height: 27px; width: 27px; left: 2px; top: 2px; background-color: #ffffff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28); transition: transform 0.28s cubic-bezier(0.22, 1.28, 0.36, 1); }
+  .ios-switch input:checked + .slider { background-color: var(--green); }
+  .ios-switch input:checked + .slider::before { transform: translateX(20px); }
+  .segmented { margin-top: 11px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--seg-bg); padding: 3px; border-radius: 11px; gap: 2px; }
+  .segmented.seg-grid-2 { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .seg-btn { border: none; background: transparent; color: var(--text); font-size: 12px; font-weight: 500; padding: 7px 2px; border-radius: 8.5px; cursor: pointer; }
+  .seg-btn:active { transform: scale(0.96); }
+  .seg-btn.active { background: var(--seg-active); color: var(--seg-text-active); font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+  .pill-btn { border: none; background: rgba(10, 132, 255, 0.18); color: var(--blue); padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .pill-btn.active { background: var(--orange); color: #fff; }
+  .pill-btn:active { transform: scale(0.94); }
+  .cc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .cc-tile { background: var(--card); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 0.5px solid var(--card-border); border-radius: 20px; padding: 15px; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; gap: 8px; text-align: left; color: var(--text); }
+  .cc-tile:active { transform: scale(0.95); }
+  .cc-tile-head { display: flex; align-items: center; justify-content: space-between; }
+  .cc-tile-title { font-size: 15px; font-weight: 600; }
+  .cc-tile-sub { font-size: 11.5px; color: var(--text-2); line-height: 1.3; }
+  .cc-tile.danger .cc-tile-title { color: var(--red); }
+  .sheet-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 900; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; display: flex; align-items: flex-end; justify-content: center; padding: 14px; }
+  .sheet-mask.open { opacity: 1; pointer-events: auto; }
+  .sheet { width: 100%; max-width: 480px; background: var(--card-solid); border: 0.5px solid var(--card-border); border-radius: 26px; padding: 20px; transform: translateY(40px); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
+  .sheet-mask.open .sheet { transform: translateY(0); }
+  .sheet-title { font-size: 18px; font-weight: 700; margin: 0 0 10px; }
+  .sheet-log { background: rgba(120, 120, 128, 0.14); border-radius: 14px; padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: var(--text); white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto; margin-bottom: 16px; }
+  .sheet-btns { display: flex; gap: 10px; }
+  .btn-ios { flex: 1; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-ios:active { transform: scale(0.97); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-secondary { background: var(--seg-bg); color: var(--text); }
+  .footer-note { text-align: center; font-size: 11.5px; color: var(--text-3); margin-top: 8px; line-height: 1.5; }
+
+  .profile-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .prof-btn { border: 0.5px solid var(--card-border); background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: var(--text); border-radius: 16px; padding: 10px 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: var(--shadow); }
+  .prof-btn small { font-size: 10.5px; font-weight: 400; color: var(--text-2); }
+  .prof-btn:active { transform: scale(0.95); }
+  .picker-search { width: 100%; border: 0.5px solid var(--card-border); background: rgba(120,120,128,0.16); color: var(--text); border-radius: 12px; padding: 9px 12px; font-size: 13.5px; margin-bottom: 10px; outline: none; }
+  .picker-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .picker-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 11px; background: rgba(120,120,128,0.12); font-size: 12.5px; cursor: pointer; }
+  .picker-item input { width: 18px; height: 18px; accent-color: var(--blue); flex-shrink: 0; }
+  .picker-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker-pkg { font-size: 10.5px; color: var(--text-2); }
+  details.geek-drawer { border-top: 0.5px solid var(--sep); }
+  details.geek-drawer > summary {
+    list-style: none; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13.5px; font-weight: 600; color: var(--text-2); cursor: pointer;
+  }
+  details.geek-drawer > summary::-webkit-details-marker { display: none; }
+  details.geek-drawer > summary::after { content: "▾"; font-size: 13px; transition: transform 0.2s ease; }
+  details.geek-drawer[open] > summary::after { transform: rotate(180deg); }
+  .proto-chip { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: rgba(10, 132, 255, 0.18); color: var(--blue); vertical-align: middle; }
+  .node-form { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .node-field label { display: block; font-size: 11.5px; color: var(--text-2); margin-bottom: 4px; }
+  .node-input { width: 100%; border: 0.5px solid var(--card-border); background: rgba(120,120,128,0.16); color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; user-select: text; }
+  .node-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .coulomb-bar { border-top: 0.5px solid var(--sep); padding: 8px 18px; font-size: 11.5px; color: var(--text-2); display: none; justify-content: space-between; align-items: center; gap: 8px; }
+  .coulomb-bar.show { display: flex; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="island-toast">
+  <span id="toastDot" class="island-dot"></span>
+  <span id="toastText">已应用设置</span>
+</div>
+
+<div class="container">
+  <div class="header">
+    <div class="title-wrap">
+      <h1>
+        <svg class="brand-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>
+        </svg>
+        通用极客工具箱 <span class="ver-badge">v2.0.0</span>
+      </h1>
+      <div class="subtitle">
+        <span id="connPill" class="status-pill"><span class="dot"></span><span id="connText">正在连接 Root...</span></span>
+        <span id="osLabel">正在读取系统信息...</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="refreshStatus(true)" title="刷新状态">↻</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换深浅外观">☀︎</button>
+    </div>
+  </div>
+
+  <!-- v3.3 One-Tap Scene Profiles -->
+  <div class="profile-bar">
+    <button class="prof-btn" onclick="applyProfile('daily')">🌿 日常均衡<small>80%+38℃停充</small></button>
+    <button class="prof-btn" onclick="applyProfile('powersave')">🔋 极致省电<small>60Hz+清运存</small></button>
+    <button class="prof-btn" onclick="applyProfile('gaming')">🎮 游戏控充<small>120Hz+双停充</small></button>
+  </div>
+
+  <!-- Hero Telemetry -->
+  <div class="card">
+    <div class="hero-grid">
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 114 114">
+          <circle class="ring-bg" cx="57" cy="57" r="47" />
+          <circle id="batRing" class="ring-fg" cx="57" cy="57" r="47" />
+        </svg>
+        <div class="ring-center">
+          <div id="batPct" class="ring-pct">--%</div>
+          <div id="batState" class="ring-sub">读取中</div>
+        </div>
+      </div>
+      <div class="telemetry-stats">
+        <div class="mini-stat">
+          <div class="mini-label">电池温度</div>
+          <div id="batTemp" class="mini-val">-- °C</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">实时功率</div>
+          <div id="batPower" class="mini-val">-- W</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">可用运存</div>
+          <div id="memStat" class="mini-val">-- GB</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">循环 / 估算参考</div>
+          <div id="batHealth" class="mini-val">--</div>
+        </div>
+      </div>
+    </div>
+    <div class="spark-wrap">
+      <div class="spark-head">
+        <div class="spark-legend">
+          <span class="spark-lg-item"><span id="sparkPowerDot" class="spark-dot" style="background:var(--green);"></span>功率</span>
+          <span class="spark-lg-item"><span class="spark-dot" style="background:var(--orange);"></span>温度</span>
+          <span id="sparkMeta">采样中...</span>
+        </div>
+        <button id="pollBtn" class="poll-pill" onclick="cyclePollInterval()" title="点击切换实时刷新频率">刷新 2s</button>
+      </div>
+      <svg class="spark-svg" viewBox="0 0 330 52" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop id="sparkStopTop" offset="0%" stop-color="#30d158" stop-opacity="0.34" />
+            <stop id="sparkStopBot" offset="100%" stop-color="#30d158" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        <line class="spark-grid" x1="4" y1="26" x2="326" y2="26" />
+        <path id="sparkArea" fill="url(#sparkGrad)" d="" />
+        <polyline id="sparkTempLine" class="spark-temp-line" points="" />
+        <polyline id="sparkWattLine" class="spark-watt-line" points="" />
+        <circle id="sparkDot" cx="-10" cy="-10" r="3" fill="var(--green)" />
+      </svg>
+    </div>
+    <div id="coulombBar" class="coulomb-bar">
+      <span id="coulombTxt">库仑计采样中...</span>
+      <span id="coulombEst" style="color:var(--green);font-weight:600;"></span>
+    </div>
+    <div class="device-footer">
+      <span id="deviceModel">Android Device</span>
+      <span id="modCountBadge" class="badge-apple">Root 一体化就绪</span>
+    </div>
+  </div>
+
+  <!-- Section 1: Rebuilt Charging Control Engine -->
+  <div class="section-title" id="batSectionTitle">电池健康与物理插线控充引擎</div>
+  <div class="card">
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-green">⚡</div>
+        <div class="row-text">
+          <div class="row-title">优化电池充电上限</div>
+          <div class="row-desc" id="chargeDesc">读取硬件控充节点中...</div>
+        </div>
+      </div>
+      <div class="segmented" id="segCharge">
+        <button class="seg-btn active" data-val="0" onclick="setChargeLimit(0)">关闭</button>
+        <button class="seg-btn" data-val="70" onclick="setChargeLimit(70)">70%</button>
+        <button class="seg-btn" data-val="80" onclick="setChargeLimit(80)">80%</button>
+        <button class="seg-btn" data-val="85" onclick="setChargeLimit(85)">85%</button>
+        <button class="seg-btn" data-val="90" onclick="setChargeLimit(90)">90%</button>
+      </div>
+    </div>
+
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-blue">↔</div>
+        <div class="row-text">
+          <div class="row-title">上限复充回差（防微循环）</div>
+          <div class="row-desc" id="resumeDeltaDesc">达到上限停充后，电量下降该幅度再恢复充电</div>
+        </div>
+      </div>
+      <div class="segmented" id="segResumeDelta">
+        <button class="seg-btn" data-val="2" onclick="setResumeDelta(2)">-2%</button>
+        <button class="seg-btn active" data-val="3" onclick="setResumeDelta(3)">-3%</button>
+        <button class="seg-btn" data-val="5" onclick="setResumeDelta(5)">-5%</button>
+        <button class="seg-btn" data-val="10" onclick="setResumeDelta(10)">-10%</button>
+      </div>
+    </div>
+
+    <div class="row-col" id="chargeVoltRow" style="display:none;">
+      <div class="row-left">
+        <div class="app-icon ic-purple">⚡</div>
+        <div class="row-text">
+          <div class="row-title">物理截止电压限制 (voltage_max)</div>
+          <div class="row-desc" id="chargeVoltDesc">直接限制电芯截止电压，比百分比停充更护老化电池</div>
+        </div>
+      </div>
+      <div class="segmented" id="segChargeVolt">
+        <button class="seg-btn active" data-val="0" onclick="setChargeVolt(0)">关闭</button>
+        <button class="seg-btn" data-val="4050" onclick="setChargeVolt(4050)">4.05V</button>
+        <button class="seg-btn" data-val="4100" onclick="setChargeVolt(4100)">4.10V</button>
+        <button class="seg-btn" data-val="4150" onclick="setChargeVolt(4150)">4.15V</button>
+        <button class="seg-btn" data-val="4200" onclick="setChargeVolt(4200)">4.20V</button>
+      </div>
+    </div>
+
+    <div class="row-col" id="backendRow" style="display:none;">
+      <div class="row-left">
+        <div class="app-icon ic-teal">🔧</div>
+        <div class="row-text">
+          <div class="row-title">控充硬件后端切换</div>
+          <div class="row-desc" id="backendDesc">支持在各可用控充节点间切换</div>
+        </div>
+      </div>
+      <div class="segmented" id="segBackend">
+        <button class="seg-btn active" data-val="auto" onclick="setChargeBackend('auto')">自动</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-indigo">🎮</div>
+        <div class="row-text">
+          <div class="row-title" id="bypassTitle">立即暂停充电</div>
+          <div class="row-desc" id="bypassDesc">实时断充防发热；按实际内核后端工作，物理插线判定</div>
+        </div>
+      </div>
+      <label class="ios-switch">
+        <input type="checkbox" id="swBypass" onchange="setBypass(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-blue">🔋</div>
+        <div class="row-text">
+          <div class="row-title">出门临时充满（至物理拔线）</div>
+          <div class="row-desc">临时放行充到 100%，拔线后自动恢复上限保护</div>
+        </div>
+      </div>
+      <button id="btnOverride" class="pill-btn" onclick="toggleOverride()">临时充满</button>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-orange">🌡</div>
+        <div class="row-text">
+          <div class="row-title">高温智能停充保护</div>
+          <div class="row-desc">电池 ≥ 42℃ 自动暂停充电，降至 39℃ 自动恢复</div>
+        </div>
+      </div>
+      <label class="ios-switch">
+        <input type="checkbox" id="swThermal" onchange="setThermalGuard(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-orange">🔥</div>
+        <div class="row-text">
+          <div class="row-title">高温自动停充 / 旁路</div>
+          <div class="row-desc">插线达到阈值自动暂停充电，降温 2℃ 自动恢复</div>
+        </div>
+      </div>
+      <div class="segmented" id="segThermalBypass">
+        <button class="seg-btn active" data-val="0" onclick="setThermalBypass(0)">关闭</button>
+        <button class="seg-btn" data-val="36" onclick="setThermalBypass(36)">36℃</button>
+        <button class="seg-btn" data-val="38" onclick="setThermalBypass(38)">38℃</button>
+        <button class="seg-btn" data-val="40" onclick="setThermalBypass(40)">40℃</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-purple">🕹</div>
+        <div class="row-text">
+          <div class="row-title">前台游戏自动旁路</div>
+          <div class="row-desc" id="gameBypassDesc">仅插线亮屏检测前台游戏，熄屏零唤醒</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="pill-btn" onclick="openAppPicker('game')">名单</button>
+        <label class="ios-switch">
+          <input type="checkbox" id="swGameBypass" onchange="setGameBypass(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="row-col" id="slowChargeRow" style="display:none;">
+      <div class="row-left">
+        <div class="app-icon ic-teal">🌙</div>
+        <div class="row-text">
+          <div class="row-title">固定档位限流慢充</div>
+          <div class="row-desc" id="slowChargeDesc">内核支持电流写入；低电 ≤15% 自动豁免防关机</div>
+        </div>
+      </div>
+      <div class="segmented" id="segSlowCharge">
+        <button class="seg-btn active" data-val="0" onclick="setSlowCharge(0)">原厂快充</button>
+        <button class="seg-btn" data-val="1000" onclick="setSlowCharge(1000)">1.0A</button>
+        <button class="seg-btn" data-val="1500" onclick="setSlowCharge(1500)">1.5A</button>
+        <button class="seg-btn" data-val="2000" onclick="setSlowCharge(2000)">2.0A</button>
+      </div>
+    </div>
+
+    <div class="row-col" id="piThermRow" style="display:none;">
+      <div class="row-left">
+        <div class="app-icon ic-orange">📈</div>
+        <div class="row-text">
+          <div class="row-title">整数 PI 恒温闭环控流</div>
+          <div class="row-desc" id="piThermDesc">C 守护整数 PI + 斜率前馈锁温（无二进制自动回退三档阶梯）</div>
+        </div>
+      </div>
+      <div class="segmented" id="segThermalTarget">
+        <button class="seg-btn active" data-val="0" onclick="setThermalTarget(0)">关闭</button>
+        <button class="seg-btn" data-val="36" onclick="setThermalTarget(36)">36℃</button>
+        <button class="seg-btn" data-val="37" onclick="setThermalTarget(37)">37℃</button>
+        <button class="seg-btn" data-val="38" onclick="setThermalTarget(38)">38℃</button>
+        <button class="seg-btn" data-val="39" onclick="setThermalTarget(39)">39℃</button>
+      </div>
+    </div>
+
+    <div class="row-col" id="sleepWinRow" style="display:none;">
+      <div class="row-left">
+        <div class="app-icon ic-indigo">⏰</div>
+        <div class="row-text">
+          <div class="row-title">定时睡眠慢充与起床放行</div>
+          <div class="row-desc" id="sleepWinDesc">时段内 &lt;80% 1.5A / ≥80% 1.0A，起床自动放行</div>
+        </div>
+      </div>
+      <div class="segmented seg-grid-2" id="segSleepWin">
+        <button class="seg-btn active" data-val="off" onclick="setSleepChargeWin('off')">关闭</button>
+        <button class="seg-btn" data-val="2300_0630" onclick="setSleepChargeWin('2300_0630')">23:00-06:30</button>
+        <button class="seg-btn" data-val="2230_0700" onclick="setSleepChargeWin('2230_0700')">22:30-07:00</button>
+        <button class="seg-btn" data-val="0000_0600" onclick="setSleepChargeWin('0000_0600')">00:00-06:00</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-blue">🔔</div>
+        <div class="row-text">
+          <div class="row-title">旁路介入静默状态通知</div>
+          <div class="row-desc">高温/游戏旁路或上限停充触发时发静默提示</div>
+        </div>
+      </div>
+      <label class="ios-switch">
+        <input type="checkbox" id="swBypassNotify" onchange="setBypassNotify(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-green">🛟</div>
+        <div class="row-text">
+          <div class="row-title">低电量自动护航（≤20%）</div>
+          <div class="row-desc">未插线 ≤20% 暂切 60Hz，插线或 ≥25% 自动还原</div>
+        </div>
+      </div>
+      <label class="ios-switch">
+        <input type="checkbox" id="swLowBat" onchange="setLowBatGuard(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-gray">🔘</div>
+        <div class="row-text">
+          <div class="row-title">模块快捷按钮 (action) 防误触</div>
+          <div class="row-desc">默认锁定防误触关闭充电上限，可改绑清运存</div>
+        </div>
+      </div>
+      <div class="segmented" id="segActionMode">
+        <button class="seg-btn active" data-val="lock" onclick="setActionMode('lock')">锁定防误触</button>
+        <button class="seg-btn" data-val="ram_boost" onclick="setActionMode('ram_boost')">一键清运存</button>
+        <button class="seg-btn" data-val="toggle_override" onclick="setActionMode('toggle_override')">临时充满</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-gray">🧪</div>
+        <div class="row-text">
+          <div class="row-title">控充 3 秒实测 & 节点探针</div>
+          <div class="row-desc">插线时验证停充电流与多厂商底层充电节点</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="pill-btn" onclick="runAction('charge_events', '控充状态事件日志')">事件</button>
+        <button class="pill-btn" onclick="runAction('probe_charge', '充电节点探针')">探针</button>
+        <button class="pill-btn active" onclick="runAction('test_charge', '控充 3 秒实测 & 内阻估算')">实测</button>
+      </div>
+    </div>
+
+    <details class="geek-drawer" id="customNodeDrawer" ontoggle="if(this.open) loadCustomNodesUI()">
+      <summary><span>自定义控充节点向导 (custom_nodes.conf)</span></summary>
+      <div class="node-form">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--text-2);">冷门机型可先扫描全机可写节点，再填入路径保存</span>
+          <button class="pill-btn" onclick="runAction('scan_charge_nodes', '全机可写充电节点扫描')">扫描节点</button>
+        </div>
+        <div class="node-field">
+          <label>停充节点 PAUSE_NODE（支持 /sys/ 或 /proc/，留空走 15 路自动探针）</label>
+          <input id="cnPauseNode" class="node-input" type="text" placeholder="/sys/class/power_supply/battery/input_suspend" />
+        </div>
+        <div class="node-row-2">
+          <div class="node-field">
+            <label>停充值 PAUSE_VAL</label>
+            <input id="cnPauseVal" class="node-input" type="text" value="1" />
+          </div>
+          <div class="node-field">
+            <label>恢复值 RESUME_VAL</label>
+            <input id="cnResumeVal" class="node-input" type="text" value="0" />
+          </div>
+        </div>
+        <div class="node-field">
+          <label>限流节点 SLOW_NODE（可选）</label>
+          <input id="cnSlowNode" class="node-input" type="text" placeholder="/sys/class/power_supply/battery/constant_charge_current_max" />
+        </div>
+        <div class="node-field">
+          <label>电压上限节点 VOLT_NODE（可选）</label>
+          <input id="cnVoltNode" class="node-input" type="text" placeholder="/sys/class/power_supply/battery/voltage_max" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
+            <input id="cnIsBypass" type="checkbox" style="width:16px;height:16px;accent-color:var(--blue);" />
+            该节点支持真旁路直供
+          </label>
+          <button class="pill-btn active" onclick="saveCustomNodesUI()">保存并热重载</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Section 1.5: Physical Memory + BootFix -->
+  <div class="section-title">物理运存整理 & 开机自愈任务</div>
+  <div class="card">
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-green">🧠</div>
+        <div class="row-text">
+          <div class="row-title">物理运存整理 & 大户排行</div>
+          <div class="row-desc" id="ramDesc">只做物理碎片整理与缓存回收，不改动原厂 ZRAM/Swap</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="pill-btn" onclick="runAction('ram_top', '物理内存大户 Top 12')">大户</button>
+        <button class="pill-btn active" onclick="runAction('ram_boost', '物理运存整理')">整理</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-indigo">🩹</div>
+        <div class="row-text">
+          <div class="row-title">开机自愈任务 (BootFix)</div>
+          <div class="row-desc" id="bootfixDesc">开机按顺序重放 bootfix_tasks.conf 自定义维护命令</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="pill-btn" onclick="runAction('view_bootfix', '开机自愈任务与日志')">查看</button>
+        <button class="pill-btn active" onclick="runAction('run_bootfix', '立即执行开机自愈任务')">执行</button>
+        <label class="ios-switch">
+          <input type="checkbox" id="swBootfix" checked onchange="setBootfixEnable(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: NEW Deep Power, Privacy & AdBlock Optimization -->
+  <div class="section-title">深层省电与系统净化（全部可一键还原）</div>
+  <div class="card">
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-red">🛡</div>
+        <div class="row-text">
+          <div class="row-title">关闭后台遥测与扫描</div>
+          <div class="row-desc">关闭 Wi-Fi/BLE 常驻扫描与错误上报</div>
+        </div>
+      </div>
+      <label class="ios-switch">
+        <input type="checkbox" id="swTelemetry" onchange="setTelemetryKill(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-green">🌙</div>
+        <div class="row-text">
+          <div class="row-title">GMS Doze 谷歌服务省电</div>
+          <div class="row-desc" id="gmsDesc">移出电量白名单，息屏后允许谷歌服务深度休眠</div>
+        </div>
+      </div>
+      <label class="ios-switch">
+        <input type="checkbox" id="swGmsDoze" onchange="setGmsDoze(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-orange">🕵️</div>
+        <div class="row-text">
+          <div class="row-title">熄屏唤醒源 & 全量诊断导出</div>
+          <div class="row-desc">抓半夜偷电锁，或一键导出非空日志到 /storage/emulated/0/Download</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="pill-btn" onclick="runAction('wakelocks', '熄屏唤醒源排行')">唤醒源</button>
+        <button class="pill-btn active" onclick="runAction('export_log', '导出全量诊断日志')">导日志</button>
+      </div>
+    </div>
+
+    <details class="geek-drawer" id="geekPowerDrawer">
+      <summary><span id="geekPowerSummary">极客省电进阶（Doze / 日志静默 / 工作队列）</span></summary>
+      <div class="row-col">
+        <div class="row-left">
+          <div class="app-icon ic-indigo">💤</div>
+          <div class="row-text">
+            <div class="row-title">系统 Doze 深度休眠档位</div>
+            <div class="row-desc" id="dozeDesc">默认随系统；检测到 Frosty 启用时自动避让</div>
+          </div>
+        </div>
+        <div class="segmented" id="segDoze">
+          <button class="seg-btn active" data-val="keep" onclick="setDozeMode('keep')">随系统</button>
+          <button class="seg-btn" data-val="light" onclick="setDozeMode('light')">轻度</button>
+          <button class="seg-btn" data-val="deep" onclick="setDozeMode('deep')">深度</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-left">
+          <div class="app-icon ic-gray">🔇</div>
+          <div class="row-text">
+            <div class="row-title">后台持久化日志静默 (logd)</div>
+            <div class="row-desc">关闭持久 logd 写入降微弱唤醒（Frosty 活跃时避让）</div>
+          </div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="swLogd" onchange="setLogd(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="row-left">
+          <div class="app-icon ic-teal">⚙️</div>
+          <div class="row-text">
+            <div class="row-title">内核工作队列节能 (workqueue)</div>
+            <div class="row-desc">开启内核 power_efficient 调度（Frosty 活跃时避让）</div>
+          </div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="swWqEff" onchange="setWqEff(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <!-- Section 4: Kernel Network & Storage -->
+  <div class="section-title">内核网络与存储调优（零侵入默认）</div>
+  <div class="card">
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-blue">🌐</div>
+        <div class="row-text">
+          <div class="row-title">TCP 拥塞控制算法</div>
+          <div class="row-desc" id="tcpDesc">动态读取当前内核支持的拥塞控制算法</div>
+        </div>
+      </div>
+      <div class="segmented" id="segTcp">
+        <button class="seg-btn active" data-val="keep" onclick="setTcpCc('keep')">随系统</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-green">📶</div>
+        <div class="row-text">
+          <div class="row-title">低延迟 TCP 缓冲调优</div>
+          <div class="row-desc">开启 FastOpen / ECN / 关闭空闲慢启动，降低弱网抖动</div>
+        </div>
+      </div>
+      <label class="ios-switch">
+        <input type="checkbox" id="swTcpTune" onchange="setTcpTune(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-indigo">💾</div>
+        <div class="row-text">
+          <div class="row-title">存储块设备 I/O 调度器</div>
+          <div class="row-desc" id="ioDesc">动态读取本机主块设备调度器（建议默认随系统）</div>
+        </div>
+      </div>
+      <div class="segmented" id="segIo">
+        <button class="seg-btn active" data-val="keep" onclick="setIoSched('keep')">随系统</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="row-left">
+        <div class="app-icon ic-teal">📡</div>
+        <div class="row-text">
+          <div class="row-title">Wi-Fi 防断流休眠 & 刷新 DNS</div>
+          <div class="row-desc">关闭激进省电防断流；切代理/改 Hosts 后一键清 DNS</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="pill-btn" onclick="runAction('wifi_refresh', '刷新网络与 DNS 缓存')">清DNS</button>
+        <label class="ios-switch">
+          <input type="checkbox" id="swWifiNosleep" onchange="setWifiNosleep(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-purple">🧭</div>
+        <div class="row-text">
+          <div class="row-title">加密私人 DNS (DoT)</div>
+          <div class="row-desc">默认随系统，可选阿里 / 腾讯 / Google DoT</div>
+        </div>
+      </div>
+      <div class="segmented" id="segDns">
+        <button class="seg-btn active" data-val="keep" onclick="setDns('keep')">随系统</button>
+        <button class="seg-btn" data-val="off" onclick="setDns('off')">关闭</button>
+        <button class="seg-btn" data-val="alidns" onclick="setDns('alidns')">阿里</button>
+        <button class="seg-btn" data-val="dnspod" onclick="setDns('dnspod')">腾讯</button>
+        <button class="seg-btn" data-val="google" onclick="setDns('google')">Google</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Display & Feel -->
+  <div class="section-title">显示手感（默认随系统，零侵入接管）</div>
+  <div class="card">
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-blue">✦</div>
+        <div class="row-text">
+          <div class="row-title">屏幕刷新率策略</div>
+          <div class="row-desc">选「随系统」完全交由系统或第三方模块管理</div>
+        </div>
+      </div>
+      <div class="segmented" id="segRefresh">
+        <button class="seg-btn active" data-val="keep" onclick="setRefresh('keep')">随系统</button>
+        <button class="seg-btn" data-val="auto" onclick="setRefresh('auto')">动态</button>
+        <button class="seg-btn" data-val="120" onclick="setRefresh('120')">全局 120</button>
+        <button class="seg-btn" data-val="60" onclick="setRefresh('60')">60Hz</button>
+      </div>
+    </div>
+
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-purple">◎</div>
+        <div class="row-text">
+          <div class="row-title">过渡动画阻尼手感</div>
+          <div class="row-desc">实时调节全局窗口与手势动画倍率</div>
+        </div>
+      </div>
+      <div class="segmented" id="segAnim">
+        <button class="seg-btn active" data-val="keep" onclick="setAnim('keep')">随系统</button>
+        <button class="seg-btn" data-val="1.0" onclick="setAnim('1.0')">1.0x</button>
+        <button class="seg-btn" data-val="0.75" onclick="setAnim('0.75')">0.75x</button>
+        <button class="seg-btn" data-val="0.5" onclick="setAnim('0.5')">0.5x</button>
+      </div>
+    </div>
+
+
+    <div class="row-col">
+      <div class="row-left">
+        <div class="app-icon ic-pink">📳</div>
+        <div class="row-text">
+          <div class="row-title">线性马达触感与全局震动开关</div>
+          <div class="row-desc">选「全关震动」屏蔽来电/通知/闹钟/打字/触控/游戏全部震动，切回随系统无损还原</div>
+        </div>
+      </div>
+      <div class="segmented" id="segHaptic">
+        <button class="seg-btn active" data-val="keep" onclick="setHaptic('keep')">随系统</button>
+        <button class="seg-btn" data-val="off" onclick="setHaptic('off')">全关震动</button>
+        <button class="seg-btn" data-val="soft" onclick="setHaptic('soft')">轻柔</button>
+        <button class="seg-btn" data-val="crisp" onclick="setHaptic('crisp')">清脆</button>
+        <button class="seg-btn" data-val="strong" onclick="setHaptic('strong')">强劲</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Section 6: Deep Governance & Maintenance -->
+  <div class="section-title">全机模块审计与极客维护</div>
+  <div class="cc-grid">
+    <button class="cc-tile" onclick="runAction('audit_system', '全机模块深度审计报告')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-indigo">🩺</div>
+        <span style="font-size:12px;color:var(--text-2);">只读体检</span>
+      </div>
+      <div class="cc-tile-title">全机模块审计</div>
+      <div class="cc-tile-sub">查已启用模块、Swap、守护进程与冲突避让状态</div>
+    </button>
+
+    <button class="cc-tile" onclick="runAction('dexopt_hot', '高频重度应用精准编译')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-purple">🚀</div>
+        <span style="font-size:12px;color:var(--text-2);">ART 提速</span>
+      </div>
+      <div class="cc-tile-title">高频应用编译</div>
+      <div class="cc-tile-sub">对已勾选的常用应用与 SystemUI 执行精准编译</div>
+    </button>
+
+    <button class="cc-tile" onclick="scanAndCleanAds()">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-blue">🧹</div>
+        <span style="font-size:12px;color:var(--text-2);">先扫后清</span>
+      </div>
+      <div class="cc-tile-title">广告缓存清理</div>
+      <div class="cc-tile-sub">先列出匹配目录与体积，经你确认后再清理</div>
+    </button>
+
+    <button class="cc-tile" onclick="runAction('fstrim_ufs', 'UFS 闪存 TRIM 整理')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-teal">✨</div>
+        <span style="font-size:12px;color:var(--text-2);">闪存保养</span>
+      </div>
+      <div class="cc-tile-title">UFS 闪存整理</div>
+      <div class="cc-tile-sub">执行 fstrim 清理废弃块，保持长期写入流畅</div>
+    </button>
+
+    <button class="cc-tile" onclick="runAction('drop_caches', '释放后台页缓存')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-green">⚡</div>
+        <span style="font-size:12px;color:var(--text-2);">即时生效</span>
+      </div>
+      <div class="cc-tile-title">释放内存缓存</div>
+      <div class="cc-tile-sub">执行 sync 并安全回收闲置页缓存</div>
+    </button>
+
+
+    <button class="cc-tile" onclick="runAction('hw_probe', '动态硬件透视卡')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-orange">🔬</div>
+        <span style="font-size:12px;color:var(--text-2);">按需探针</span>
+      </div>
+      <div class="cc-tile-title">动态硬件透视</div>
+      <div class="cc-tile-sub">动态 CPU 核簇、GPU devfreq 与快充状态</div>
+    </button>
+
+    <button class="cc-tile" onclick="runAction('sys_diag', 'PSI 卡顿与实时热降频归因')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-red">📊</div>
+        <span style="font-size:12px;color:var(--text-2);">内核归因</span>
+      </div>
+      <div class="cc-tile-title">PSI 与热降频透视</div>
+      <div class="cc-tile-sub">读取 PSI CPU/内存/IO 争抢与活跃 cooling 降频档位</div>
+    </button>
+
+    <button class="cc-tile" onclick="openWakeupDiffSheet()">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-purple">⏱</div>
+        <span style="font-size:12px;color:var(--text-2);">零依赖差分</span>
+      </div>
+      <div class="cc-tile-title">内核唤醒源差分</div>
+      <div class="cc-tile-sub">息屏前后两次采样，精准揪出增量偷电驱动</div>
+    </button>
+
+    <button class="cc-tile" onclick="runAction('storage_health', 'UFS / eMMC 闪存寿命体检')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-teal">💿</div>
+        <span style="font-size:12px;color:var(--text-2);">只读体检</span>
+      </div>
+      <div class="cc-tile-title">闪存寿命体检</div>
+      <div class="cc-tile-sub">读取 UFS health_descriptor / eMMC 磨损等级与余量</div>
+    </button>
+
+    <button class="cc-tile" onclick="openAppPicker('art')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-blue">📋</div>
+        <span style="font-size:12px;color:var(--text-2);" id="artCntBadge">自定义名单</span>
+      </div>
+      <div class="cc-tile-title">勾选 ART 编译应用</div>
+      <div class="cc-tile-sub">可视化勾选已装第三方应用加入高频编译清单</div>
+    </button>
+
+    <button class="cc-tile" onclick="runAction('clean_ota', '清理 OTA 更新缓存')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-pink">🗑</div>
+        <span style="font-size:12px;color:var(--text-2);">防偷更</span>
+      </div>
+      <div class="cc-tile-title">清理 OTA 更新缓存</div>
+      <div class="cc-tile-sub">清空 /data/ota_package 防止后台偷下更新占空间</div>
+    </button>
+
+    <button class="cc-tile" onclick="runAction('clean_dumps', '清空系统崩溃转储')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-orange">🧻</div>
+        <span style="font-size:12px;color:var(--text-2);">深度清杂</span>
+      </div>
+      <div class="cc-tile-title">清空崩溃转储日志</div>
+      <div class="cc-tile-sub">安全清理 tombstones / anr / dropbox 冗余转储</div>
+    </button>
+
+    <button class="cc-tile" onclick="runAction('snapshot_env', '环境清单快照与备份')">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-green">💾</div>
+        <span style="font-size:12px;color:var(--text-2);">防翻车</span>
+      </div>
+      <div class="cc-tile-title">环境清单快照</div>
+      <div class="cc-tile-sub">导出已装模块+应用清单+配置备份到 Download</div>
+    </button>
+
+    <button class="cc-tile" onclick="confirmRestoreCfg()">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-teal">♻️</div>
+        <span style="font-size:12px;color:var(--text-2);">配置回滚</span>
+      </div>
+      <div class="cc-tile-title">恢复配置备份</div>
+      <div class="cc-tile-sub">从最近一次快照还原 config.conf 设置项</div>
+    </button>
+
+    <button class="cc-tile danger" onclick="confirmReboot()">
+      <div class="cc-tile-head">
+        <div class="app-icon ic-gray">⏻</div>
+        <span style="font-size:12px;color:var(--text-2);">系统电源</span>
+      </div>
+      <div class="cc-tile-title">重启手机生效</div>
+      <div class="cc-tile-sub">使系统级参数与挂载配置一并生效</div>
+    </button>
+  </div>
+
+  <div class="footer-note">
+    Universal Geek Toolbox v2.0.0 · KernelSU / APatch / Magisk<br/>
+    C 零轮询引擎 + 整数 PI 恒温 + 15 路控充 + 全项快照可逆 · 100% 本地离线
+  </div>
+</div>
+
+<div id="sheetMask" class="sheet-mask" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet">
+    <h3 id="sheetTitle" class="sheet-title">执行结果</h3>
+    <div id="sheetLog" class="sheet-log">正在执行...</div>
+    <div id="sheetBtns" class="sheet-btns">
+      <button class="btn-ios btn-primary" onclick="closeSheet()">完成</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="pickerMask" class="sheet-mask" onclick="if(event.target===this) closePicker()">
+  <div class="sheet">
+    <h3 id="pickerTitle" class="sheet-title">选择应用</h3>
+    <input id="pickerSearch" class="picker-search" type="text" placeholder="搜索包名或常见中文名..." oninput="renderPickerItems()" />
+    <div id="pickerList" class="picker-list">正在加载已装应用...</div>
+    <div class="sheet-btns">
+      <button class="btn-ios btn-secondary" onclick="closePicker()">取消</button>
+      <button class="btn-ios btn-primary" onclick="savePicker()">保存名单</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_CANDIDATES = [
+  "/data/adb/modules/universal_toolbox/scripts/toolbox.sh",
+  "/data/adb/modules_update/universal_toolbox/scripts/toolbox.sh",
+  "./scripts/toolbox.sh"
+];
+const HOT_POLL_STEPS = [1000, 2000, 3000, 0];
+let cbCounter = 0, isKsuEnv = false, isRefreshing = false, isHotRefreshing = false, pendingActions = 0, lastStatus = null, currUnitUA = null, hotPollMs = 2000, hotTimer = null, telemetryHist = [], demoSeeded = false, chgSession = null, toastTimer = null, peakWatt = 0, pickerMode = "game", pickerApps = [];
+const APP_LABELS = {"mark.via":"Via 浏览器","com.tencent.mm":"微信","com.tencent.mobileqq":"QQ","tv.danmaku.bili":"哔哩哔哩","com.bilibili.app.in":"B站国际版","com.coolapk.market":"酷安","com.eg.android.AlipayGphone":"支付宝","com.taobao.taobao":"淘宝","com.xunmeng.pinduoduo":"拼多多","com.ss.android.ugc.aweme":"抖音","com.miHoYo.Yuanshen":"原神","com.miHoYo.hkrpg":"崩坏：星穹铁道","com.miHoYo.Nap":"绝区零","com.kurogame.mingchao":"鸣潮","com.tencent.tmgp.sgame":"王者荣耀","com.tencent.tmgp.pubgmhd":"和平精英","com.twitter.android":"X (Twitter)","org.telegram.messenger":"Telegram","com.github.android":"GitHub","com.deepseek.chat":"DeepSeek","com.openai.chatgpt":"ChatGPT","com.anthropic.claude":"Claude","ai.x.grok":"Grok","com.termux":"Termux"};
+
+function ksuExec(cmd, options = {}, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    if (typeof window.ksu === "undefined" || typeof window.ksu.exec !== "function") {
+      reject(new Error("DEMO_MODE")); return;
+    }
+    const cbName = "ksu_cb_" + Date.now() + "_" + (cbCounter++);
+    let done = false;
+    const timer = timeoutMs > 0 ? setTimeout(() => {
+      if (done) return;
+      done = true;
+      window[cbName] = () => { delete window[cbName]; };
+      reject(new Error("命令执行超时 (" + Math.round(timeoutMs / 1000) + "s)"));
+    }, timeoutMs) : null;
+    window[cbName] = (errno, stdout, stderr) => {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      delete window[cbName];
+      resolve({ errno, stdout: stdout || "", stderr: stderr || "" });
+    };
+    try { window.ksu.exec(cmd, JSON.stringify(options), cbName); }
+    catch (e) {
+      if (!done) { done = true; if (timer) clearTimeout(timer); delete window[cbName]; reject(e); }
+    }
+  });
+}
+
+async function runToolbox(args, timeoutMs = 15000) {
+  const probe = `if [ -f "${SCRIPT_CANDIDATES[0]}" ]; then sh "${SCRIPT_CANDIDATES[0]}" ${args}; elif [ -f "${SCRIPT_CANDIDATES[1]}" ]; then sh "${SCRIPT_CANDIDATES[1]}" ${args}; elif [ -f "${SCRIPT_CANDIDATES[2]}" ]; then sh "${SCRIPT_CANDIDATES[2]}" ${args}; else echo "ERR: toolbox.sh not found" >&2; (exit 127); fi`;
+  return ksuExec(probe, {}, timeoutMs);
+}
+
+function isKsuErrnoErr(errno) {
+  if (typeof errno === "boolean") return !errno;
+  if (errno === undefined || errno === null || errno === "") return false;
+  const code = Number(errno);
+  return !Number.isFinite(code) || code !== 0;
+}
+
+async function safeExec(args, onOk, refreshMs = 0) {
+  pendingActions++;
+  try {
+    const r = await runToolbox(args);
+    if (isKsuErrnoErr(r.errno)) {
+      throw new Error((r.stderr || r.stdout || ("exit " + r.errno)).trim());
+    }
+    if (onOk) onOk(r);
+    if (refreshMs > 0) setTimeout(() => refreshStatus(false), refreshMs);
+  } catch (e) {
+    showToast("执行失败：" + ((e && e.message ? e.message : "Root 通信异常").replace(/^ERR:\s*/i, "")), "var(--red)");
+    setTimeout(() => refreshStatus(false, true), 300);
+  } finally {
+    pendingActions = Math.max(0, pendingActions - 1);
+  }
+}
+
+function showToast(msg, color = "var(--green)") {
+  const el = document.getElementById("toast");
+  document.getElementById("toastText").textContent = msg;
+  document.getElementById("toastDot").style.background = color;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function setSegmented(id, val) {
+  const wrap = document.getElementById(id);
+  if (!wrap) return;
+  wrap.querySelectorAll(".seg-btn").forEach(btn => {
+    btn.classList.toggle("active", String(btn.dataset.val) === String(val));
+  });
+}
+
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const BACKEND_LABELS = {
+  custom: "自定义",
+  bypass: "硬件旁路",
+  mtk_bypass: "MTK 旁路",
+  proc_bypass: "内核旁路",
+  oplus_mmi: "Oplus MMI",
+  oplus_bat_mmi: "Bat MMI",
+  samsung_slate: "三星 Slate",
+  samsung_store: "三星 Store",
+  input_suspend: "输入断充",
+  bat_suspend: "电池断充",
+  pixel_disable: "Pixel 停充",
+  night_charging: "夜间停充",
+  mtk_chg_enabled: "MTK 停充",
+  charging_enabled: "通用停充",
+  bat_chg_enabled: "电池开关"
+};
+
+function rebuildDynamicSeg(id, items, currentVal, fnName, firstKey = "keep", firstLabel = "随系统") {
+  const wrap = document.getElementById(id);
+  if (!wrap || !items.length) return;
+  const uniq = [firstKey, ...items.filter(v => v && v !== firstKey).slice(0, 7)];
+  wrap.classList.toggle("seg-grid-2", uniq.length > 4);
+  wrap.innerHTML = uniq.map(v => {
+    const safeV = escHtml(v);
+    const rawLabel = v === firstKey ? firstLabel : (BACKEND_LABELS[v] || v.toUpperCase());
+    const label = escHtml(rawLabel);
+    return `<button class="seg-btn${String(v)===String(currentVal)?' active':''}" data-val="${safeV}" onclick="${fnName}('${safeV}')">${label}</button>`;
+  }).join("");
+}
+
+function applyHotUI(d) {
+  const pct = Math.max(0, Math.min(100, Number(d.bat_level) || 0));
+  document.getElementById("batPct").textContent = pct + "%";
+  const ring = document.getElementById("batRing");
+  ring.style.strokeDashoffset = 295.3 * (1 - pct / 100);
+  const pausedPlugged = Number(d.charge_paused_hw) === 1 && Number(d.cable_attached) === 1;
+  ring.style.stroke = pausedPlugged ? "var(--blue)" : (pct <= 20 ? "var(--red)" : (pct <= 40 ? "var(--orange)" : "var(--green)"));
+
+  if (Number(d.charge_paused_hw) === 1 && Number(d.cable_attached) === 1) {
+    document.getElementById("batState").textContent = "🛡 已停充保护";
+  } else {
+    const statusMap = { Charging: "⚡ 充电中", Discharging: "使用中", Full: "已充满", "Not charging": "已停充" };
+    document.getElementById("batState").textContent = statusMap[d.bat_status] || d.bat_status || "正常";
+  }
+
+  document.getElementById("batTemp").textContent = (Number(d.bat_temp) / 10).toFixed(1) + " °C";
+
+  const rawCurr = Number(d.bat_curr) || 0;
+  const rawVolt = Math.abs(Number(d.bat_volt) || 0);
+  let curr = Math.abs(rawCurr), volt = rawVolt;
+  if (curr > 20000) currUnitUA = true;
+  const useUA = currUnitUA === true || (currUnitUA === null && rawVolt > 100000 && curr > 8000 && pct >= 92);
+  if (useUA) curr /= 1e6; else curr /= 1e3;
+  if (volt > 100000) volt /= 1e6; else if (volt > 100) volt /= 1e3;
+  const watt = curr * volt;
+  if (Number(d.cable_attached) === 0) {
+    peakWatt = 0;
+    chgSession = null;
+  } else {
+    if (!chgSession) chgSession = { startPct: pct, startTs: Date.now() };
+    if (d.bat_status === "Charging" && watt > peakWatt) peakWatt = watt;
+  }
+  const dir = (Number(d.charge_paused_hw) === 1 && Number(d.cable_attached) === 1) ? ((d.charge_node === "bypass" || d.charge_node === "mtk_bypass" || d.charge_node === "proc_bypass" || (d.charge_node === "custom" && Number(d.custom_is_bypass) === 1)) ? "旁路 " : "停充 ") : (d.bat_status === "Charging" ? "+" : "-");
+  const protoRaw = (d.real_type || "").trim();
+  const protoOk = protoRaw && !/^(unknown|none|0)$/i.test(protoRaw) && Number(d.cable_attached) === 1;
+  const powerBase = `${dir}${watt.toFixed(1)}W` + (peakWatt > 1 ? ` (峰${peakWatt.toFixed(0)}W)` : "");
+  document.getElementById("batPower").innerHTML = escHtml(powerBase) + (protoOk ? `<span class="proto-chip">${escHtml(protoRaw)}</span>` : "");
+  const pMode = (Number(d.charge_paused_hw) === 1 && Number(d.cable_attached) === 1) ? "byp" : (d.bat_status === "Charging" ? "chg" : "dis");
+  recordTelemetryPoint(watt, Number(d.bat_temp) / 10, pMode);
+
+  document.getElementById("memStat").textContent = `${((Number(d.mem_avail)||0)/1024).toFixed(1)} / ${((Number(d.mem_total)||0)/1024).toFixed(1)} GB`;
+
+  if (d.charge_node !== undefined) {
+    const cableTxt = Number(d.cable_attached) === 1 ? "已物理插线" : "未插线";
+    const hwTxt = Number(d.cable_attached) !== 1 ? "待机未插线" : (Number(d.charge_paused_hw) === 1 ? "硬件停充生效中" : "正常充电通路");
+    document.getElementById("chargeDesc").textContent = (!d.charge_node || d.charge_node === "none") ? "⚠️ 未检测到支持的硬件控充节点（当前内核不支持断充）" : `节点：${d.charge_node} · ${cableTxt} · ${hwTxt}`;
+  }
+
+  const ovBtn = document.getElementById("btnOverride");
+  if (Number(d.override_full) === 1) { ovBtn.textContent = "放行中 (点击恢复)"; ovBtn.classList.add("active"); }
+  else { ovBtn.textContent = "临时充满"; ovBtn.classList.remove("active"); }
+
+  if (d.zram_swaps !== undefined) {
+    document.getElementById("ramDesc").textContent = Number(d.zram_swaps) === 0
+      ? `当前无活跃 Swap（可用 ${(Number(d.mem_avail)||0)} MB / 总计 ${(Number(d.mem_total)||0)} MB）`
+      : `当前活跃 Swap=${d.zram_swaps}（点击整理绝不改 Swap）`;
+  }
+  if (d.active_slow_ma !== undefined && document.getElementById("slowChargeDesc")) {
+    const effMa = Number(d.active_slow_ma) || 0;
+    document.getElementById("slowChargeDesc").textContent = (effMa > 0 && Number(d.cable_attached) === 1)
+      ? `当前智能仲裁生效：${(effMa / 1000).toFixed(2)}A（取手动/恒温/睡眠最严值）`
+      : "内核支持电流写入；低电 ≤15% 自动豁免防关机";
+  }
+  const piDesc = document.getElementById("piThermDesc");
+  if (piDesc && d.thermal_target_temp !== undefined) {
+    const tgt = Number(d.thermal_target_temp) || 0;
+    const effMa = Number(d.active_slow_ma) || 0;
+    const pma = Number(d.pi_ma) || 0;
+    if (tgt === 0) {
+      piDesc.textContent = "C 守护整数 PI + 斜率前馈锁温（无二进制自动回退三档阶梯）";
+    } else if (Number(d.cable_attached) !== 1) {
+      piDesc.textContent = `已设目标 ${tgt}℃（拔线零轮询待机，插线即时接管）`;
+    } else if (d.pi_state === "yield") {
+      piDesc.textContent = `目标 ${tgt}℃ · 原厂温控更严，自动让行并冻结积分`;
+    } else if (d.pi_state === "exempt") {
+      piDesc.textContent = `目标 ${tgt}℃ · 低电 ≤15% 应急豁免中`;
+    } else if (d.pi_state === "paused") {
+      piDesc.textContent = `目标 ${tgt}℃ · 当前已触发停充保护`;
+    } else if (d.pi_state === "error") {
+      piDesc.textContent = `⚠️ 目标 ${tgt}℃ · 限流节点写入异常（已自动保护原快照）`;
+    } else if (d.pi_state === "active" && pma > 0) {
+      piDesc.textContent = `C 守护 PI 恒温闭环中（目标 ${tgt}℃ · 输出 ${(pma / 1000).toFixed(2)}A）`;
+    } else if (effMa > 0) {
+      piDesc.textContent = `温控限流生效中（目标 ${tgt}℃ · 当前限流 ${(effMa / 1000).toFixed(2)}A）`;
+    } else {
+      piDesc.textContent = `目标 ${tgt}℃ 待命（当前温升平稳，满速充电中）`;
+    }
+  }
+  const cb = document.getElementById("coulombBar");
+  if (cb) {
+    const cAdd = Number(d.coulomb_added_mah) || 0;
+    const cEst = Number(d.coulomb_est_mah) || 0;
+    if (Number(d.cable_attached) === 1 && cAdd > 0) {
+      cb.classList.add("show");
+      document.getElementById("coulombTxt").textContent = `本次库仑计已充入约 ${cAdd} mAh`;
+      document.getElementById("coulombEst").textContent = cEst > 0 ? `实测估算容量 ≈ ${cEst} mAh` : "连续充 ≥20% 后估算容量";
+    } else {
+      cb.classList.remove("show");
+    }
+  }
+  if (Number(d.override_warn) === 1 && document.getElementById("chargeDesc")) {
+    document.getElementById("chargeDesc").textContent = "⚠️ 检测到原厂充电服务连续覆盖停充节点，已暂停抢权（建议切换后端或关闭系统智能充电）";
+  }
+}
+
+function applyStatusUI(d, force = false) {
+  if (!force && pendingActions > 0) return;
+  lastStatus = Object.assign({}, d);
+  applyHotUI(lastStatus);
+
+  let hText = "--";
+  if (d.bat_cycles > 0 && d.bat_health_est > 0) hText = `${d.bat_cycles}次 · 约${d.bat_health_est}%`;
+  else if (d.bat_health_est > 0) hText = `约 ${d.bat_health_est}% (估)`;
+  document.getElementById("batHealth").textContent = hText;
+
+  if (d.bat_health_src === "cycle_cap_node_diverged") {
+    document.getElementById("batSectionTitle").textContent = `控充引擎 v2.0.0（节点 ${d.bat_node_pct}% / ${d.bat_cycles} 次循环，估算仅供参考）`;
+  } else {
+    document.getElementById("batSectionTitle").textContent = "电池健康与物理插线控充引擎";
+  }
+
+  document.getElementById("deviceModel").textContent = d.kernel ? `${d.model} · ${d.kernel.split('-')[0]}` : (d.model || "Android Device");
+  document.getElementById("osLabel").textContent = `${d.rom || "Android"} · Android ${d.android || "--"}`;
+  if (d.ksu_mod_total > 0) {
+    const mb = document.getElementById("modCountBadge");
+    const rm = d.root_mgr || "Root";
+    if (d.daemon_alive === 0) {
+      mb.textContent = `⚠️ 守护未运行 · ${rm} ${d.ksu_mod_enabled}/${d.ksu_mod_total}`;
+      mb.style.color = "var(--orange)";
+    } else if (d.daemon_mode === "native_c") {
+      mb.textContent = `${rm} ${d.ksu_mod_enabled}/${d.ksu_mod_total} · C 零轮询守护`;
+      mb.style.color = "var(--green)";
+    } else {
+      mb.textContent = `${rm} ${d.ksu_mod_enabled}/${d.ksu_mod_total} · Shell 守护`;
+      mb.style.color = "";
+    }
+  }
+
+  const bks = (d.charge_backends || "").trim().split(/\s+/).filter(Boolean);
+  if (bks.length > 1) {
+    document.getElementById("backendRow").style.display = "block";
+    rebuildDynamicSeg("segBackend", bks, d.charge_backend || "auto", "setChargeBackend", "auto", "自动");
+    document.getElementById("backendDesc").textContent = `检测到多后端：${bks.join(" / ")}（当前策略：${d.charge_backend}）`;
+  } else {
+    document.getElementById("backendRow").style.display = "none";
+  }
+
+  if (Number(d.frosty_active) === 1) {
+    document.getElementById("gmsDesc").textContent = "⚠️ 检测到 Frosty 启用中，建议保持关闭以免重复接管";
+  } else if (d.gms_installed === 0) {
+    document.getElementById("gmsDesc").textContent = "本机未检测到 GMS 谷歌框架，此项无需开启";
+  } else {
+    document.getElementById("gmsDesc").textContent = "移出电量白名单，息屏后允许谷歌服务深度休眠";
+  }
+
+  if (d.tcp_avail) {
+    rebuildDynamicSeg("segTcp", d.tcp_avail.trim().split(/\s+/).filter(Boolean), d.tcp_cc, "setTcpCc");
+    document.getElementById("tcpDesc").textContent = `当前生效：${(d.tcp_cur || "未知").toUpperCase()}（内核支持：${d.tcp_avail}）`;
+  }
+  if (d.io_avail) {
+    rebuildDynamicSeg("segIo", d.io_avail.trim().split(/\s+/).filter(Boolean), d.io_sched, "setIoSched");
+    document.getElementById("ioDesc").textContent = `当前存储调度：${d.io_cur || "默认"}（可选：${d.io_avail.trim()}）`;
+  }
+
+  setSegmented("segCharge", d.charge_limit);
+  setSegmented("segResumeDelta", d.charge_resume_delta || 3);
+  const voltOk = Number(d.volt_supported) === 1;
+  if (document.getElementById("chargeVoltRow")) document.getElementById("chargeVoltRow").style.display = voltOk ? "block" : "none";
+  setSegmented("segChargeVolt", d.charge_volt_mv || 0);
+  setSegmented("segRefresh", d.refresh_mode);
+  setSegmented("segAnim", d.anim_scale);
+  document.getElementById("swThermal").checked = Number(d.thermal_guard) === 1;
+  document.getElementById("swBypass").checked = Number(d.bypass_force) === 1;
+  document.getElementById("swTcpTune").checked = Number(d.tcp_tune) === 1;
+  document.getElementById("swTelemetry").checked = Number(d.telemetry_kill) === 1;
+  document.getElementById("swGmsDoze").checked = Number(d.gms_doze) === 1;
+  if (d.bootfix_count !== undefined) {
+    document.getElementById("bootfixDesc").textContent = d.bootfix_count > 0
+      ? `已配置 ${d.bootfix_count} 条开机自愈任务（开机按序执行）`
+      : "开机按顺序重放 bootfix_tasks.conf 自定义维护命令";
+  }
+  if (d.game_cnt !== undefined) document.getElementById("gameBypassDesc").textContent = `已选 ${d.game_cnt} 个游戏 · 仅插线亮屏检测，熄屏零唤醒`;
+  if (d.art_cnt !== undefined && document.getElementById("artCntBadge")) document.getElementById("artCntBadge").textContent = `已选 ${d.art_cnt} 个`;
+  const slowOk = Number(d.slow_supported) === 1;
+  document.getElementById("slowChargeRow").style.display = slowOk ? "block" : "none";
+  document.getElementById("piThermRow").style.display = slowOk ? "block" : "none";
+  document.getElementById("sleepWinRow").style.display = slowOk ? "block" : "none";
+  setSegmented("segThermalTarget", d.thermal_target_temp || 0);
+  setSegmented("segSleepWin", d.sleep_charge_win || "off");
+  if (document.getElementById("sleepWinDesc")) {
+    document.getElementById("sleepWinDesc").textContent = Number(d.sleep_win_active) === 1
+      ? "当前处于睡眠慢充时段（<80% 1.5A / ≥80% 1.0A，起床放行）"
+      : "时段内 <80% 1.5A / ≥80% 1.0A，起床自动放行";
+  }
+  const bTitle = document.getElementById("bypassTitle"), bDesc = document.getElementById("bypassDesc");
+  if (bTitle && bDesc) {
+    if (d.charge_node === "bypass" || d.charge_node === "mtk_bypass" || d.charge_node === "proc_bypass" || (d.charge_node === "custom" && Number(d.custom_is_bypass) === 1)) {
+      bTitle.textContent = "立即开启硬件旁路直供";
+      bDesc.textContent = "内核支持真旁路直供（充电器直供整机不耗电池）";
+    } else if (d.charge_node === "night_charging") {
+      bTitle.textContent = "立即暂停充电 (night_charging)";
+      bDesc.textContent = "使用夜间停充节点，可点「控充实测」查看实际电池电流";
+    } else if (d.charge_node && d.charge_node !== "none") {
+      bTitle.textContent = `立即暂停充电 (${BACKEND_LABELS[d.charge_node] || d.charge_node})`;
+      bDesc.textContent = "暂停充电保护（实际旁路或电池供电取决于内核驱动，≤15% 自动放行）";
+    } else {
+      bTitle.textContent = "立即暂停充电（无可用节点）";
+      bDesc.textContent = "当前内核未探测到内置停充节点，可在 custom_nodes.conf 手动指定";
+    }
+  }
+
+  setSegmented("segThermalBypass", d.thermal_bypass_temp || 0);
+  setSegmented("segSlowCharge", d.slow_charge_ma || 0);
+  setSegmented("segActionMode", d.action_mode || "lock");
+  setSegmented("segDns", d.dns_mode || "keep");
+  setSegmented("segHaptic", d.haptic_mode || "keep");
+  setSegmented("segDoze", d.doze_mode || "keep");
+  if (document.getElementById("swLogd")) document.getElementById("swLogd").checked = Number(d.logd_silence) === 1;
+  if (document.getElementById("swWqEff")) document.getElementById("swWqEff").checked = Number(d.wq_power_eff) === 1;
+  if (Number(d.frosty_active) === 1) {
+    if (document.getElementById("dozeDesc")) document.getElementById("dozeDesc").textContent = "⚠️ 检测到 Frosty 启用中，以上三项均已自动避让";
+    if (document.getElementById("geekPowerSummary")) document.getElementById("geekPowerSummary").textContent = "极客省电进阶（Frosty 活跃 · 自动避让中）";
+  } else {
+    if (document.getElementById("dozeDesc")) document.getElementById("dozeDesc").textContent = "默认随系统；检测到 Frosty 启用时自动避让";
+    if (document.getElementById("geekPowerSummary")) document.getElementById("geekPowerSummary").textContent = "极客省电进阶（Doze / 日志静默 / 工作队列）";
+  }
+  if (document.getElementById("swGameBypass")) document.getElementById("swGameBypass").checked = Number(d.game_bypass) === 1;
+  if (document.getElementById("swBypassNotify")) document.getElementById("swBypassNotify").checked = Number(d.bypass_notify) === 1;
+  if (document.getElementById("swLowBat")) document.getElementById("swLowBat").checked = Number(d.low_bat_guard) === 1;
+  if (document.getElementById("swBootfix")) document.getElementById("swBootfix").checked = Number(d.bootfix_enable) !== 0;
+  if (document.getElementById("swWifiNosleep")) document.getElementById("swWifiNosleep").checked = Number(d.wifi_nosleep) === 1;
+}
+
+async function refreshStatus(manual = false, forceSilent = false) {
+  if (isRefreshing && !manual && !forceSilent) return;
+  isRefreshing = true;
+  try {
+    const res = await runToolbox("status", 15000);
+    if (isKsuErrnoErr(res.errno)) throw new Error((res.stderr || res.stdout || ("exit " + res.errno)).trim());
+    const parsed = JSON.parse((res.stdout || "").trim());
+    isKsuEnv = true;
+    document.getElementById("connPill").classList.remove("demo");
+    document.getElementById("connText").textContent = (parsed.root_mgr || "Root") + " 已连接";
+    applyStatusUI(parsed, manual || forceSilent);
+    if (manual) showToast("状态已刷新");
+  } catch (err) {
+    const hasKsuBridge = typeof window.ksu !== "undefined" && typeof window.ksu.exec === "function";
+    if (hasKsuBridge && (!err || err.message !== "DEMO_MODE")) {
+      isKsuEnv = true;
+      if (manual) showToast("刷新重试中：" + (((err && err.message) || "通信抖动").replace(/^ERR:\s*/i, "")), "var(--orange)");
+      return;
+    }
+    isKsuEnv = false;
+    document.getElementById("connPill").classList.add("demo");
+    document.getElementById("connText").textContent = "预览模式";
+    applyStatusUI({
+      model: "Universal ARM64", android: "16", rom: "Android", kernel: "6.1-GKI",
+      bat_level: 78, bat_temp: 295, bat_curr: -4800000, bat_volt: 4180000, bat_cycles: 42,
+      bat_health_est: 95, bat_node_pct: 92, bat_health_src: "cross_checked", bat_status: "Charging", real_type: "USB_PD",
+      cable_attached: 1, charge_paused_hw: 0, charge_node: "input_suspend",
+      charge_backends: "night_charging input_suspend", charge_backend: "auto", custom_is_bypass: 0, slow_supported: 1, volt_supported: 1, slow_charge_ma: 0,
+      mem_total: 12288, mem_avail: 5120, zram_swaps: 0, frosty_active: 0,
+      tcp_cur: "cubic", tcp_avail: "reno cubic bbr", io_cur: "mq-deadline", io_avail: "mq-deadline bfq kyber none",
+      gms_installed: 1, ksu_mod_total: 8, ksu_mod_enabled: 8,
+      bootfix_enable: 1, bootfix_count: 2, game_cnt: 8, art_cnt: 5,
+      charge_limit: 80, charge_resume_delta: 3, charge_volt_mv: 0, thermal_guard: 1, thermal_bypass_temp: 38, game_bypass: 1, bypass_force: 0,
+      bypass_notify: 1, override_full: 0, action_mode: "lock", low_bat_guard: 1,
+      refresh_mode: "keep", anim_scale: "keep", haptic_mode: "keep",
+      tcp_cc: "keep", tcp_tune: 0, io_sched: "keep", wifi_nosleep: 0, dns_mode: "keep",
+      doze_mode: "keep", logd_silence: 0, wq_power_eff: 0, telemetry_kill: 0, gms_doze: 0,
+      root_mgr: "KernelSU", daemon_alive: 1, daemon_mode: "native_c", pi_state: "idle", pi_ma: 0, override_warn: 0, coulomb_added_mah: 620, coulomb_est_mah: 4820, step_thermal_limit: 0, thermal_target_temp: 0,
+      sleep_charge_win: "off", sleep_win_active: 0, active_slow_ma: 0
+    });
+    if (manual) showToast("请在 Root 管理器 (KSU/APatch/WebUI-X) 中打开", "var(--orange)");
+  } finally {
+    isRefreshing = false;
+  }
+}
+
+async function setTelemetryKill(on) {
+  if (!isKsuEnv) return showToast(`预览：关闭遥测${on ? "开启" : "关闭"}`, "var(--orange)");
+  await safeExec(`set_telemetry_kill ${on ? 1 : 0}`, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), on ? "var(--green)" : "var(--blue)"));
+}
+async function setGmsDoze(on) {
+  if (!isKsuEnv) return showToast(`预览：GMS Doze ${on ? "开启" : "关闭"}`, "var(--orange)");
+  await safeExec(`set_gms_doze ${on ? 1 : 0}`, r => {
+    const msg = (r.stdout || "已更新").trim().replace(/^OK:\s*/, "");
+    showToast(msg, msg.includes("避让") ? "var(--orange)" : (on ? "var(--green)" : "var(--blue)"));
+  }, 350);
+}
+async function setChargeLimit(val) {
+  setSegmented("segCharge", val);
+  if (!isKsuEnv) return showToast(`预览：充电上限 ${val === 0 ? "关闭" : val + "%"}`, "var(--orange)");
+  await safeExec(`set_charge_limit ${val}`, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, "")), 600);
+}
+async function setChargeBackend(bk) {
+  setSegmented("segBackend", bk);
+  if (!isKsuEnv) return showToast(`预览：控充后端 ${bk}`, "var(--orange)");
+  await safeExec(`set_charge_backend ${bk}`, () => showToast(`控充后端已切换为 ${bk}`, "var(--blue)"), 600);
+}
+async function toggleOverride() {
+  if (!isKsuEnv) return showToast("预览：切换临时充满至拔线", "var(--orange)");
+  await safeExec("toggle_override", r => showToast((r.stdout || "已切换").trim(), "var(--orange)"), 600);
+}
+async function setBypass(on) {
+  if (!isKsuEnv) return showToast(`预览：旁路停充${on ? "开启" : "关闭"}`, "var(--orange)");
+  await safeExec(`set_bypass ${on ? 1 : 0}`, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), on ? "var(--blue)" : "var(--green)"), 600);
+}
+async function setThermalGuard(on) {
+  if (!isKsuEnv) return showToast(`预览：高温保护${on ? "开启" : "关闭"}`, "var(--orange)");
+  await safeExec(`set_thermal_guard ${on ? 1 : 0}`, () => showToast(on ? "高温智能停充保护已开启" : "高温停充保护已关闭"));
+}
+async function setTcpCc(algo) {
+  setSegmented("segTcp", algo);
+  if (!isKsuEnv) return showToast(`预览：TCP 算法 ${algo}`, "var(--orange)");
+  await safeExec(`set_tcp_cc ${algo}`, r => showToast((r.stdout || "TCP 算法已更新").trim().replace(/^OK:\s*/, "")), 400);
+}
+async function setTcpTune(on) {
+  if (!isKsuEnv) return showToast(`预览：TCP 低延迟调优${on ? "开启" : "关闭"}`, "var(--orange)");
+  await safeExec(`set_tcp_tune ${on ? 1 : 0}`, () => showToast(on ? "TCP 低延迟调优已即时生效" : "已恢复默认 TCP 参数"));
+}
+async function setIoSched(s) {
+  setSegmented("segIo", s);
+  if (!isKsuEnv) return showToast(`预览：I/O 调度器 ${s}`, "var(--orange)");
+  await safeExec(`set_io_sched ${s}`, () => showToast(`I/O 调度器已切换为 ${s}`), 400);
+}
+async function setRefresh(mode) {
+  setSegmented("segRefresh", mode);
+  if (!isKsuEnv) return showToast(`预览：刷新率 ${mode}`, "var(--orange)");
+  await safeExec(`set_refresh ${mode}`, () => showToast(`刷新率模式已设为 ${mode}`));
+}
+async function setAnim(sc) {
+  setSegmented("segAnim", sc);
+  if (!isKsuEnv) return showToast(`预览：动画倍率 ${sc}`, "var(--orange)");
+  await safeExec(`set_anim ${sc}`, () => showToast(sc === "keep" ? "动画倍率已交还系统" : `过渡动画已设为 ${sc}x`));
+}
+async function scanAndCleanAds() {
+  openSheet("扫描开屏广告缓存", "正在只读扫描 /Android/data/*/cache，请稍候...", `<button class="btn-ios btn-secondary" disabled>扫描中...</button>`);
+  if (!isKsuEnv) {
+    setTimeout(() => openSheet("扫描开屏广告缓存", "当前为预览模式；真机中将先列出所有匹配的广告缓存目录与体积，经你确认后再删除。"), 350);
+    return;
+  }
+  pendingActions++;
+  try {
+    const r = await runToolbox("scan_ads", 180000);
+    const lines = (r.stdout || "").trim().split("\n");
+    const first = lines[0] || "";
+    const body = lines.slice(1).join("\n").trim() || "未发现可清理目录";
+    if (first.startsWith("FOUND=0") || !first.startsWith("FOUND=")) openSheet("扫描结果", body);
+    else openSheet("确认清理开屏广告缓存？", body,
+      `<button class="btn-ios btn-secondary" onclick="closeSheet()">取消</button>
+       <button class="btn-ios btn-danger" onclick="runAction('clean_ads', '清理完成')">确认删除</button>`);
+  } catch (e) { openSheet("扫描出错", e.message); }
+  finally { pendingActions = Math.max(0, pendingActions - 1); }
+}
+function openSheet(title, logText, buttonsHtml) {
+  document.getElementById("sheetTitle").textContent = title;
+  document.getElementById("sheetLog").textContent = logText;
+  document.getElementById("sheetBtns").innerHTML = buttonsHtml || `<button class="btn-ios btn-primary" onclick="closeSheet()">完成</button>`;
+  document.getElementById("sheetMask").classList.add("open");
+}
+function closeSheet() { document.getElementById("sheetMask").classList.remove("open"); }
+async function runAction(action, title) {
+  openSheet(title, "正在通过 Root 权限执行，请稍候...", `<button class="btn-ios btn-secondary" disabled>执行中...</button>`);
+  if (!isKsuEnv) {
+    setTimeout(() => openSheet(title, "当前为浏览器预览模式，请刷入模块后在 Root 管理器中打开 WebUI。"), 350);
+    return;
+  }
+  pendingActions++;
+  let okDone = false;
+  try {
+    const r = await runToolbox(action, 180000);
+    const outTxt = [r.stdout, r.stderr].map(x => (x || "").trim()).filter(Boolean).join("\n");
+    openSheet(isKsuErrnoErr(r.errno) ? (title + "（异常）") : title, outTxt || "执行完成");
+    okDone = true;
+  } catch (e) { openSheet(title, "执行出错：" + e.message); }
+  finally {
+    pendingActions = Math.max(0, pendingActions - 1);
+    if (okDone) refreshStatus(false);
+  }
+}
+function confirmReboot() {
+  openSheet("重启手机？", "重启后，系统级属性与配置变更将一并生效。",
+    `<button class="btn-ios btn-secondary" onclick="closeSheet()">取消</button>
+     <button class="btn-ios btn-danger" onclick="doReboot()">立即重启</button>`);
+}
+async function doReboot() {
+  closeSheet();
+  if (!isKsuEnv) return showToast("预览模式无法重启", "var(--orange)");
+  showToast("正在重启手机...", "var(--red)");
+  await safeExec("reboot");
+}
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  html.setAttribute("data-theme", next);
+  document.getElementById("themeBtn").textContent = next === "dark" ? "☀︎" : "☾";
+  try { localStorage.setItem("utb_theme", next); } catch (e) {}
+}
+async function applyProfile(p) {
+  if (!isKsuEnv) return showToast("预览：切换场景 " + p, "var(--orange)");
+  await safeExec("apply_profile " + p, r => showToast((r.stdout || "已切换").trim(), "var(--blue)"), 500);
+}
+async function setThermalBypass(v) {
+  setSegmented("segThermalBypass", v);
+  if (!isKsuEnv) return showToast("预览：高温自动旁路 " + v + "℃", "var(--orange)");
+  await safeExec("set_thermal_bypass " + v, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--orange)"), 500);
+}
+async function setGameBypass(on) {
+  if (!isKsuEnv) return showToast("预览：游戏旁路" + (on ? "开启" : "关闭"), "var(--orange)");
+  await safeExec("set_game_bypass " + (on ? 1 : 0), r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--purple)"));
+}
+async function setBypassNotify(on) {
+  if (!isKsuEnv) return showToast("预览：旁路通知" + (on ? "开启" : "关闭"), "var(--orange)");
+  await safeExec("set_bypass_notify " + (on ? 1 : 0), r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--blue)"));
+}
+async function setSlowCharge(ma) {
+  setSegmented("segSlowCharge", ma);
+  if (!isKsuEnv) return showToast("预览：夜间慢充 " + ma + "mA", "var(--orange)");
+  await safeExec("set_slow_charge " + ma, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--teal)"), 500);
+}
+async function setThermalTarget(t) {
+  setSegmented("segThermalTarget", t);
+  if (!isKsuEnv) return showToast(`预览：恒温目标 ${t === 0 ? "关闭" : t + "℃"}`, "var(--orange)");
+  await safeExec(`set_thermal_target ${t}`, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), t > 0 ? "var(--green)" : "var(--blue)"), 350);
+}
+async function setSleepChargeWin(win) {
+  setSegmented("segSleepWin", win);
+  if (!isKsuEnv) return showToast("预览：定时睡眠慢充 " + win, "var(--orange)");
+  await safeExec("set_sleep_charge_win " + win, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--indigo)"), 500);
+}
+async function setLowBatGuard(on) {
+  if (!isKsuEnv) return showToast("预览：低电护航" + (on ? "开启" : "关闭"), "var(--orange)");
+  await safeExec("set_low_bat_guard " + (on ? 1 : 0), r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, "")));
+}
+async function setActionMode(m) {
+  setSegmented("segActionMode", m);
+  if (!isKsuEnv) return showToast("预览：快捷按钮 " + m, "var(--orange)");
+  await safeExec("set_action_mode " + m, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--blue)"));
+}
+async function setBootfixEnable(on) {
+  if (!isKsuEnv) return showToast("预览：开机自愈" + (on ? "开启" : "暂停"), "var(--orange)");
+  await safeExec("set_bootfix_enable " + (on ? 1 : 0), r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, "")));
+}
+async function setWifiNosleep(on) {
+  if (!isKsuEnv) return showToast("预览：Wi-Fi防断流" + (on ? "开启" : "关闭"), "var(--orange)");
+  await safeExec("set_wifi_nosleep " + (on ? 1 : 0), r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--teal)"));
+}
+async function setDns(m) {
+  setSegmented("segDns", m);
+  if (!isKsuEnv) return showToast("预览：DNS " + m, "var(--orange)");
+  await safeExec("set_dns " + m, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--purple)"));
+}
+async function setHaptic(m) {
+  setSegmented("segHaptic", m);
+  if (!isKsuEnv) return showToast("预览：震动模式 " + (m === "off" ? "全关震动" : m), "var(--orange)");
+  await safeExec("set_haptic " + m, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), m === "off" ? "var(--blue)" : "var(--pink)"));
+}
+async function setDozeMode(m) {
+  setSegmented("segDoze", m);
+  if (!isKsuEnv) return showToast("预览：Doze 档位 " + m, "var(--orange)");
+  await safeExec("set_doze_mode " + m, r => {
+    const msg = (r.stdout || "已更新").trim().replace(/^OK:\s*/, "");
+    showToast(msg, msg.includes("避让") ? "var(--orange)" : "var(--indigo)");
+  }, 350);
+}
+async function setLogd(on) {
+  if (!isKsuEnv) return showToast("预览：日志静默" + (on ? "开启" : "关闭"), "var(--orange)");
+  await safeExec("set_logd " + (on ? 1 : 0), r => {
+    const msg = (r.stdout || "已更新").trim().replace(/^OK:\s*/, "");
+    showToast(msg, (msg.includes("跳过") || msg.includes("避让")) ? "var(--orange)" : "var(--blue)");
+  }, 350);
+}
+async function setWqEff(on) {
+  if (!isKsuEnv) return showToast("预览：工作队列节能" + (on ? "开启" : "关闭"), "var(--orange)");
+  await safeExec("set_wq_eff " + (on ? 1 : 0), r => {
+    const msg = (r.stdout || "已更新").trim().replace(/^OK:\s*/, "");
+    showToast(msg, (msg.includes("跳过") || msg.includes("避让")) ? "var(--orange)" : "var(--teal)");
+  }, 350);
+}
+function confirmRestoreCfg() {
+  openSheet("恢复配置或一键零侵入复位？", "·「恢复快照」：优先还原最近一次快照配置（双清后自动识别 Download 便携包导入）。\n·「零侵入复位」：免卸载将控充、震动、刷新率、遥测与省电开关全部归零还原（保留 BootFix 任务与用户名单）。",
+    `<button class="btn-ios btn-secondary" onclick="closeSheet()">取消</button>
+     <button class="btn-ios btn-primary" onclick="runAction('restore_cfg', '恢复配置备份')">恢复快照</button>
+     <button class="btn-ios btn-danger" onclick="runAction('restore_all', '一键零侵入复位')">零侵入复位</button>`);
+}
+async function openAppPicker(mode) {
+  pickerMode = mode;
+  document.getElementById("pickerTitle").textContent = mode === "game" ? "勾选前台游戏旁路名单" : "勾选定向 ART 编译名单";
+  document.getElementById("pickerSearch").value = "";
+  document.getElementById("pickerList").innerHTML = "正在瞬时读取已装第三方应用...";
+  document.getElementById("pickerMask").classList.add("open");
+  if (!isKsuEnv) {
+    pickerApps = [
+      { pkg: "com.tencent.mm", checked: mode === "art" },
+      { pkg: "tv.danmaku.bili", checked: mode === "art" },
+      { pkg: "com.coolapk.market", checked: mode === "art" },
+      { pkg: "com.miHoYo.Yuanshen", checked: mode === "game" }
+    ];
+    renderPickerItems(); return;
+  }
+  pendingActions++;
+  try {
+    const r = await runToolbox("list_apps " + mode, 30000);
+    pickerApps = (r.stdout || "").trim().split("\n").filter(Boolean).map(line => {
+      const idx = line.indexOf("|");
+      return { checked: line.slice(0, idx) === "1", pkg: line.slice(idx + 1).trim() };
+    });
+    pickerApps.sort((a, b) => (b.checked - a.checked) || a.pkg.localeCompare(b.pkg));
+    renderPickerItems();
+  } catch (e) {
+    document.getElementById("pickerList").textContent = "读取应用列表失败：" + e.message;
+  } finally {
+    pendingActions = Math.max(0, pendingActions - 1);
+  }
+}
+function renderPickerItems() {
+  const q = (document.getElementById("pickerSearch").value || "").toLowerCase().trim();
+  const list = document.getElementById("pickerList");
+  const filtered = pickerApps.filter(it => {
+    const cn = (APP_LABELS[it.pkg] || "").toLowerCase();
+    return !q || it.pkg.toLowerCase().includes(q) || cn.includes(q);
+  });
+  list.innerHTML = filtered.map(it => {
+    const cn = escHtml(APP_LABELS[it.pkg] || it.pkg.split(".").pop());
+    const safePkg = escHtml(it.pkg);
+    return `<label class="picker-item"><div class="picker-meta"><div>${cn}</div><div class="picker-pkg">${safePkg}</div></div><input type="checkbox" ${it.checked ? "checked" : ""} onchange="togglePickerApp('${safePkg}', this.checked)" /></label>`;
+  }).join("") || '<div style="padding:12px;color:var(--text-2);text-align:center;">无匹配应用</div>';
+}
+function togglePickerApp(pkg, checked) {
+  const it = pickerApps.find(x => x.pkg === pkg);
+  if (it) it.checked = checked;
+}
+function closePicker() { document.getElementById("pickerMask").classList.remove("open"); }
+async function savePicker() {
+  const sel = pickerApps.filter(x => x.checked).map(x => x.pkg).join(",");
+  closePicker();
+  if (!isKsuEnv) return showToast("预览：已保存 " + (sel ? sel.split(",").length : 0) + " 个应用", "var(--orange)");
+  const cmd = pickerMode === "game" ? "save_game_pkgs" : "save_art_pkgs";
+  await safeExec(cmd + " " + (sel || "__EMPTY__"), r => showToast((r.stdout || "名单已保存").trim().replace(/^OK:\s*/, ""), "var(--green)"), 400);
+}
+
+async function refreshHotTelemetry() {
+  if (!isKsuEnv || document.hidden || isHotRefreshing || isRefreshing || pendingActions > 0 || !lastStatus) return;
+  isHotRefreshing = true;
+  try {
+    const res = await runToolbox("fast_status", 4500);
+    if (isKsuErrnoErr(res.errno)) return;
+    const hot = JSON.parse((res.stdout || "").trim());
+    Object.assign(lastStatus, hot);
+    applyHotUI(lastStatus);
+  } catch (e) {
+    // 热轮询单次抖动静默忽略，等待下次 tick 或冷同步恢复
+  } finally {
+    isHotRefreshing = false;
+  }
+}
+
+function recordTelemetryPoint(w, t, mode) {
+  if (!Number.isFinite(w) || !Number.isFinite(t)) return;
+  let safeT = t;
+  if (safeT <= 0 || safeT > 90) {
+    safeT = telemetryHist.length ? telemetryHist[telemetryHist.length - 1].t : 25.0;
+  }
+  if (!isKsuEnv) {
+    if (!demoSeeded) {
+      demoSeeded = true;
+      const sampleW = [8.2, 14.5, 22.0, 29.4, 33.8, 36.2, 35.1, 32.6, 28.4, 24.8, 21.5, w];
+      const sampleT = [27.6, 27.9, 28.2, 28.6, 29.0, 29.3, 29.5, 29.6, 29.6, 29.5, 29.5, safeT];
+      telemetryHist = sampleW.map((sw, idx) => ({ w: sw, t: sampleT[idx], mode }));
+    }
+  } else {
+    if (demoSeeded) { demoSeeded = false; telemetryHist = []; }
+    telemetryHist.push({ w, t: safeT, mode });
+    if (telemetryHist.length > 60) telemetryHist.shift();
+  }
+  renderSparkline();
+}
+
+function renderSparkline() {
+  const areaEl = document.getElementById("sparkArea");
+  const wLineEl = document.getElementById("sparkWattLine");
+  const tLineEl = document.getElementById("sparkTempLine");
+  const dotEl = document.getElementById("sparkDot");
+  const metaEl = document.getElementById("sparkMeta");
+  if (!areaEl || !wLineEl || !tLineEl || !dotEl || !metaEl || !telemetryHist.length) return;
+
+  const pts = telemetryHist.length === 1 ? [telemetryHist[0], telemetryHist[0]] : telemetryHist;
+  const W = 330, H = 52, padX = 4, padY = 5, innerW = W - padX * 2;
+  const ws = pts.map(p => p.w), ts = pts.map(p => p.t);
+  const maxW = Math.max(8, Math.ceil(Math.max(...ws) * 1.15));
+  const minT = Math.floor(Math.min(...ts) - 1);
+  const maxT = Math.max(minT + 4, Math.ceil(Math.max(...ts) + 1));
+
+  const last = pts[pts.length - 1];
+  const colorHex = last.mode === "byp" ? "#0a84ff" : (last.mode === "chg" ? "#30d158" : "#64d2ff");
+  const colorVar = last.mode === "byp" ? "var(--blue)" : (last.mode === "chg" ? "var(--green)" : "var(--teal)");
+  wLineEl.style.stroke = colorVar;
+  dotEl.setAttribute("fill", colorVar);
+  const pDot = document.getElementById("sparkPowerDot");
+  if (pDot) pDot.style.background = colorVar;
+  const stTop = document.getElementById("sparkStopTop");
+  const stBot = document.getElementById("sparkStopBot");
+  if (stTop) stTop.setAttribute("stop-color", colorHex);
+  if (stBot) stBot.setAttribute("stop-color", colorHex);
+
+  const wCoords = pts.map((p, i) => {
+    const x = padX + (i / (pts.length - 1)) * innerW;
+    const y = H - padY - (Math.min(p.w, maxW) / maxW) * (H - padY * 2);
+    return [x, y];
+  });
+  const tCoords = pts.map((p, i) => {
+    const x = padX + (i / (pts.length - 1)) * innerW;
+    const y = H - padY - ((p.t - minT) / (maxT - minT)) * (H - padY * 2);
+    return [x, y];
+  });
+
+  const wStr = wCoords.map(c => `${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
+  const tStr = tCoords.map(c => `${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
+  wLineEl.setAttribute("points", wStr);
+  tLineEl.setAttribute("points", tStr);
+  areaEl.setAttribute("d", `M ${padX},${H} L ${wCoords.map(c => `${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" L ")} L ${W - padX},${H} Z`);
+  const lastXY = wCoords[wCoords.length - 1];
+  dotEl.setAttribute("cx", lastXY[0].toFixed(1));
+  dotEl.setAttribute("cy", lastXY[1].toFixed(1));
+
+  const hiW = Math.max(...ws).toFixed(1);
+  const hiT = Math.max(...ts).toFixed(1);
+  let sessTxt = "";
+  if (chgSession && lastStatus && Number(lastStatus.cable_attached) === 1) {
+    const mins = Math.max(0, Math.floor((Date.now() - chgSession.startTs) / 60000));
+    const delta = (Number(lastStatus.bat_level) || 0) - chgSession.startPct;
+    const dStr = delta >= 0 ? `+${delta}%` : `${delta}%`;
+    sessTxt = mins > 0 ? ` · ${dStr}/${mins}m` : (delta !== 0 ? ` · ${dStr}` : "");
+  }
+  metaEl.textContent = `近 ${telemetryHist.length} 点 · 峰 ${hiW}W · 高 ${hiT}℃${sessTxt}`;
+}
+
+function updatePollBtnUI() {
+  const btn = document.getElementById("pollBtn");
+  if (!btn) return;
+  if (hotPollMs <= 0) {
+    btn.textContent = "⏸ 已暂停";
+    btn.classList.add("paused");
+  } else {
+    btn.textContent = `刷新 ${hotPollMs / 1000}s`;
+    btn.classList.remove("paused");
+  }
+}
+
+function restartHotTimer() {
+  if (hotTimer) { clearInterval(hotTimer); hotTimer = null; }
+  if (hotPollMs > 0) {
+    hotTimer = setInterval(() => { refreshHotTelemetry(); }, hotPollMs);
+  }
+  updatePollBtnUI();
+}
+
+function cyclePollInterval() {
+  const idx = HOT_POLL_STEPS.indexOf(hotPollMs);
+  hotPollMs = HOT_POLL_STEPS[(idx + 1) % HOT_POLL_STEPS.length];
+  try { localStorage.setItem("utb_hot_ms", String(hotPollMs)); } catch (e) {}
+  restartHotTimer();
+  showToast(hotPollMs > 0 ? `实时遥测已设为每 ${hotPollMs / 1000} 秒刷新` : "已暂停自动热刷新（点右上角 ↻ 可手动刷新）", hotPollMs > 0 ? "var(--blue)" : "var(--orange)");
+}
+
+
+async function setResumeDelta(v) {
+  setSegmented("segResumeDelta", v);
+  if (!isKsuEnv) return showToast(`预览：复充回差 -${v}%`, "var(--orange)");
+  await safeExec(`set_resume_delta ${v}`, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), "var(--blue)"), 350);
+}
+async function setChargeVolt(mv) {
+  setSegmented("segChargeVolt", mv);
+  if (!isKsuEnv) return showToast(`预览：截止电压 ${mv === 0 ? "关闭" : (mv / 1000).toFixed(2) + "V"}`, "var(--orange)");
+  await safeExec(`set_charge_volt ${mv}`, r => showToast((r.stdout || "已更新").trim().replace(/^OK:\s*/, ""), mv > 0 ? "var(--purple)" : "var(--blue)"), 450);
+}
+function openWakeupDiffSheet() {
+  openSheet(
+    "内核唤醒源差分追踪",
+    "零依赖读取 /sys/class/wakeup/wakeup*：\n1. 点击「开始基线采样」记录当前内核唤醒计数；\n2. 熄屏待机几分钟或一整晚；\n3. 点亮后点击「计算增量排行」揪出偷电元凶。",
+    `<button class="btn-ios btn-secondary" onclick="closeSheet()">关闭</button>
+     <button class="btn-ios btn-primary" onclick="runAction('wakeup_snap', '记录内核唤醒基线')">开始采样</button>
+     <button class="btn-ios btn-danger" onclick="runAction('wakeup_diff', '内核唤醒源增量 Top 12')">计算差分</button>`
+  );
+}
+async function loadCustomNodesUI() {
+  if (!isKsuEnv) return;
+  try {
+    const r = await runToolbox("get_custom_nodes", 8000);
+    if (isKsuErrnoErr(r.errno)) return;
+    const cn = JSON.parse((r.stdout || "").trim());
+    document.getElementById("cnPauseNode").value = cn.pause_node || "";
+    document.getElementById("cnPauseVal").value = cn.pause_val || "1";
+    document.getElementById("cnResumeVal").value = cn.resume_val || "0";
+    document.getElementById("cnSlowNode").value = cn.slow_node || "";
+    document.getElementById("cnVoltNode").value = cn.volt_node || "";
+    document.getElementById("cnIsBypass").checked = Number(cn.pause_is_bypass) === 1;
+  } catch (e) {}
+}
+async function saveCustomNodesUI() {
+  const pn = (document.getElementById("cnPauseNode").value || "").trim();
+  const pv = (document.getElementById("cnPauseVal").value || "1").trim();
+  const rv = (document.getElementById("cnResumeVal").value || "0").trim();
+  const pb = document.getElementById("cnIsBypass").checked ? "1" : "0";
+  const sn = (document.getElementById("cnSlowNode").value || "").trim();
+  const vn = (document.getElementById("cnVoltNode").value || "").trim();
+  const payload = `${pn}|${pv}|${rv}|${pb}|${sn}|${vn}`;
+  if (!isKsuEnv) return showToast("预览：保存自定义控充节点", "var(--orange)");
+  if (/[^a-zA-Z0-9_./|\-]/.test(payload) || payload.includes("..")) {
+    return showToast("路径含非法字符或禁止使用 ..", "var(--red)");
+  }
+  await safeExec(`save_custom_nodes '${payload}'`, r => showToast((r.stdout || "已保存").trim().replace(/^OK:\s*/, ""), "var(--green)"), 500);
+}
+
+(function init() {
+  try {
+    if (localStorage.getItem("utb_theme") === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+      document.getElementById("themeBtn").textContent = "☾";
+    }
+    const rawMs = localStorage.getItem("utb_hot_ms");
+    if (rawMs !== null && rawMs !== "") {
+      const savedMs = Number(rawMs);
+      if (HOT_POLL_STEPS.includes(savedMs)) hotPollMs = savedMs;
+    }
+  } catch (e) {}
+  refreshStatus(false);
+  restartHotTimer();
+  setInterval(() => { if (isKsuEnv && !document.hidden && hotPollMs > 0 && pendingActions === 0 && !isHotRefreshing) refreshStatus(false); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (isKsuEnv && !document.hidden) refreshStatus(false); });
+})();
+</script>
+</body>
+</html>

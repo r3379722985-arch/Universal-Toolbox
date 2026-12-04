@@ -1,0 +1,7 @@
+id=universal_toolbox
+name=全机型通用极客控充与系统工具箱
+version=v2.0.0
+versionCode=200
+author=Universal-Toolbox
+description=全机型通用 v2.0：静态 musl C 零轮询事件驱动守护 (Netlink+inotify+timerfd+AF_UNIX 零闪存磨损遥测+cpuset 零fork游戏识别+CLOCK_BOOTTIME)、整数 PI 恒温闭环、15 路多厂商控充/旁路与精确单节点所有权、可调回差与截止电压限制、电池内阻与库仑计、PSI/热降频/唤醒差分/UFS 寿命诊断、全项快照可逆调优。默认零侵入，无二进制自动回退 Shell 守护。
+updateJson=https://raw.githubusercontent.com/r3379722985-arch/Universal-Toolbox/main/update.json
